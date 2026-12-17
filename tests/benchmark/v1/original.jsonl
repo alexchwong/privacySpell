@@ -1,0 +1,8 @@
+{"id": "o1", "text": "😀 Jane Smith works at Acme Research in Sydney. She lives at 12 King Street. Her date of birth is 3 February 1980.", "gold": [[2, 12, "person"], [22, 35, "organization"], [39, 45, "location"], [60, 74, "address"], [97, 112, "date of birth"]]}
+{"id": "o2", "text": "Jane Smith was born on 3 February 1980. Jane Smith joined Acme Research in Sydney.", "gold": [[0, 10, "person"], [23, 38, "date of birth"], [40, 50, "person"], [58, 71, "organization"], [75, 81, "location"]]}
+{"id": "o3", "text": "Email jane@example.org or call +1 (415) 555-0123. IP 192.0.2.42 and card 4111 1111 1111 1111.", "gold": [[6, 22, "email"], [31, 48, "telephone"], [53, 63, "ip"], [73, 92, "payment_card"]]}
+{"id": "o4", "text": "Call +61 412 345 678. Address: 12 King Street, Sydney. IPv6: 2001:db8::1.", "gold": [[5, 20, "telephone"], [31, 53, "address"], [61, 72, "ip"]]}
+{"id": "o5", "text": "Case files: 2026-12-17 and 2024-12-17. Reference 1234567.", "gold": []}
+{"id": "o6", "text": "The quick brown fox jumps over the lazy dog.", "gold": []}
+{"id": "o7", "text": "Project Orchid, file ZX-532.", "gold": [[8, 14, "literal"], [21, 27, "id"]]}
+{"id": "o8", "text": "Sample [[0123456789abcdef0123456789abcdef_PERSON_1]]", "gold": [[7, 52, "placeholder"]]}

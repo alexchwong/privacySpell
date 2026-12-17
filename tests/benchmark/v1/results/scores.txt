@@ -1,0 +1,71 @@
+privacySpell original
+8 docs, P 19/22, R 19/20, covered 20/20, partial 0, uncovered 0
+category labelled hits misses extras precision recall
+address 2 2 0 0 2/2 2/2
+date of birth 2 2 0 2 2/4 2/2
+email 1 1 0 0 1/1 1/1
+id 1 1 0 0 1/1 1/1
+ip 2 2 0 0 2/2 2/2
+literal 1 0 1 1 0/1 0/1
+location 2 2 0 0 2/2 2/2
+organization 2 2 0 0 2/2 2/2
+payment_card 1 1 0 0 1/1 1/1
+person 3 3 0 0 3/3 3/3
+placeholder 1 1 0 0 1/1 1/1
+telephone 2 2 0 0 2/2 2/2
+Missed [('o7', 8, 14, 'literal')]
+Extra [('o5', 12, 22, 'date of birth'), ('o5', 27, 37, 'date of birth'), ('o7', 0, 14, 'literal')]
+Partial [] Uncovered []
+privacySpell shared
+6 docs, P 17/19, R 17/17, covered 17/17, partial 0, uncovered 0
+privacySpell extended
+40 docs, P 93/98, R 93/95, covered 94/95, partial 0, uncovered 1
+privacySpell combined
+46 docs, P 110/117, R 110/112, covered 111/112, partial 0, uncovered 1
+category labelled hits misses extras precision recall
+email 14 14 0 0 14/14 14/14
+ip 12 12 0 0 12/12 12/12
+location 20 20 0 0 20/20 20/20
+organization 11 11 0 0 11/11 11/11
+payment_card 7 7 0 1 7/8 7/7
+person 36 34 2 3 34/37 34/36
+telephone 12 12 0 3 12/15 12/12
+Missed [('x2', 41, 49, 'person'), ('x8', 36, 46, 'person')]
+Extra [('o5', 12, 22, 'person'), ('o5', 27, 37, 'person'), ('x36', 45, 64, 'payment_card'), ('x37', 18, 28, 'person'), ('x38', 51, 62, 'telephone'), ('x40', 6, 17, 'telephone'), ('x8', 36, 46, 'telephone')]
+Partial [] Uncovered [('x2', 41, 49, 'person')]
+PII-Shield original
+8 docs, P 8/15, R 8/20, covered 11/20, partial 1, uncovered 8
+category labelled hits misses extras precision recall
+address 2 0 2 0 n/a 0/2
+date of birth 2 0 2 0 n/a 0/2
+email 1 1 0 0 1/1 1/1
+id 1 0 1 0 n/a 0/1
+ip 2 1 1 0 1/1 1/2
+literal 1 0 1 0 n/a 0/1
+location 2 1 1 1 1/2 1/2
+organization 2 0 2 0 n/a 0/2
+payment_card 1 1 0 0 1/1 1/1
+person 3 2 1 6 2/8 2/3
+placeholder 1 0 1 0 n/a 0/1
+telephone 2 2 0 0 2/2 2/2
+Missed [('o1', 2, 12, 'person'), ('o1', 22, 35, 'organization'), ('o1', 39, 45, 'location'), ('o1', 60, 74, 'address'), ('o1', 97, 112, 'date of birth'), ('o2', 23, 38, 'date of birth'), ('o2', 58, 71, 'organization'), ('o4', 31, 53, 'address'), ('o4', 61, 72, 'ip'), ('o7', 8, 14, 'literal'), ('o7', 21, 27, 'id'), ('o8', 7, 52, 'placeholder')]
+Extra [('o1', 2, 6, 'person'), ('o1', 60, 74, 'location'), ('o1', 97, 112, 'person'), ('o2', 23, 38, 'person'), ('o5', 12, 22, 'person'), ('o5', 27, 37, 'person'), ('o6', 0, 19, 'person')]
+Partial [('o1', 2, 12, 'person')] Uncovered [('o1', 22, 35, 'organization'), ('o1', 39, 45, 'location'), ('o2', 58, 71, 'organization'), ('o4', 31, 53, 'address'), ('o4', 61, 72, 'ip'), ('o7', 8, 14, 'literal'), ('o7', 21, 27, 'id'), ('o8', 7, 52, 'placeholder')]
+PII-Shield shared
+6 docs, P 11/15, R 11/17, covered 11/17, partial 1, uncovered 5
+PII-Shield extended
+40 docs, P 71/78, R 71/95, covered 74/95, partial 2, uncovered 19
+PII-Shield combined
+46 docs, P 82/93, R 82/112, covered 85/112, partial 3, uncovered 24
+category labelled hits misses extras precision recall
+ID_DOC 0 0 0 1 0/1 n/a
+email 14 14 0 0 14/14 14/14
+ip 12 9 3 0 9/9 9/12
+location 20 12 8 2 12/14 12/20
+organization 11 8 3 1 8/9 8/11
+payment_card 7 7 0 0 7/7 7/7
+person 36 24 12 6 24/30 24/36
+telephone 12 8 4 1 8/9 8/12
+Missed [('o1', 2, 12, 'person'), ('o1', 22, 35, 'organization'), ('o1', 39, 45, 'location'), ('o2', 58, 71, 'organization'), ('o4', 31, 53, 'location'), ('o4', 61, 72, 'ip'), ('x1', 5, 20, 'person'), ('x1', 37, 49, 'person'), ('x10', 3, 15, 'person'), ('x10', 41, 47, 'location'), ('x11', 17, 40, 'organization'), ('x12', 19, 51, 'location'), ('x13', 15, 26, 'person'), ('x14', 6, 35, 'location'), ('x16', 20, 33, 'telephone'), ('x17', 5, 19, 'telephone'), ('x18', 7, 19, 'telephone'), ('x18', 28, 40, 'telephone'), ('x22', 8, 25, 'ip'), ('x22', 39, 50, 'ip'), ('x25', 58, 69, 'person'), ('x28', 11, 22, 'person'), ('x3', 10, 26, 'person'), ('x3', 55, 61, 'location'), ('x33', 63, 72, 'location'), ('x34', 9, 26, 'person'), ('x4', 82, 110, 'location'), ('x5', 11, 21, 'person'), ('x8', 6, 18, 'person'), ('x8', 36, 46, 'person')]
+Extra [('o1', 2, 6, 'person'), ('o5', 12, 22, 'person'), ('o5', 27, 37, 'person'), ('o6', 0, 19, 'person'), ('x11', 17, 39, 'organization'), ('x14', 0, 35, 'location'), ('x17', 6, 19, 'telephone'), ('x20', 51, 61, 'ID_DOC'), ('x3', 65, 76, 'person'), ('x4', 79, 110, 'location'), ('x8', 21, 46, 'person')]
+Partial [('o1', 2, 12, 'person'), ('x11', 17, 40, 'organization'), ('x17', 5, 19, 'telephone')] Uncovered [('o1', 22, 35, 'organization'), ('o1', 39, 45, 'location'), ('o2', 58, 71, 'organization'), ('o4', 31, 53, 'location'), ('o4', 61, 72, 'ip'), ('x1', 5, 20, 'person'), ('x1', 37, 49, 'person'), ('x10', 3, 15, 'person'), ('x10', 41, 47, 'location'), ('x12', 19, 51, 'location'), ('x13', 15, 26, 'person'), ('x16', 20, 33, 'telephone'), ('x18', 7, 19, 'telephone'), ('x18', 28, 40, 'telephone'), ('x22', 8, 25, 'ip'), ('x22', 39, 50, 'ip'), ('x25', 58, 69, 'person'), ('x28', 11, 22, 'person'), ('x3', 10, 26, 'person'), ('x3', 55, 61, 'location'), ('x33', 63, 72, 'location'), ('x34', 9, 26, 'person'), ('x5', 11, 21, 'person'), ('x8', 6, 18, 'person')]

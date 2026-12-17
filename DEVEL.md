@@ -21,3 +21,5 @@ Work on devel. Test the installed entry points before pushing. Use a single vers
 The pinned span export consumes six input arrays. Its label prompts and text share a 512 encoded-token budget. Each window uses at most 256 words with up to 32 words of overlap. A single oversized word aborts the scan. The model scores spans up to 12 words wide. Propagated whole-word matches reuse scores, and all overlapping spans merge before substitution. Changes to model assets require rechecking tokenisation, shape, exact offsets, window coverage and fixture results.
 
 Map version 1 has a random 32-character lowercase hex session, a version number and an entries object keyed by full tokens. Treat changes to restoration or file publication as compatibility and privacy changes. The local operator controls the model, directories, maps and trusted rules. Always preserve the original for recovery.
+
+See the [frozen detection benchmark](tests/benchmark/README.md) for scoring, baseline results and optional PII-Shield comparison.

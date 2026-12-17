@@ -1,0 +1,114 @@
+case,category,value,privacySpell,PII-Shield
+o1,person,Jane Smith,full,partial
+o1,organization,Acme Research,full,untouched
+o1,location,Sydney,full,untouched
+o1,address,12 King Street,full,full
+o1,date of birth,3 February 1980,full,full
+o2,person,Jane Smith,full,full
+o2,date of birth,3 February 1980,full,full
+o2,person,Jane Smith,full,full
+o2,organization,Acme Research,full,untouched
+o2,location,Sydney,full,full
+o3,email,jane@example.org,full,full
+o3,telephone,+1 (415) 555-0123,full,full
+o3,ip,192.0.2.42,full,full
+o3,payment_card,4111 1111 1111 1111,full,full
+o4,telephone,+61 412 345 678,full,full
+o4,address,"12 King Street, Sydney",full,untouched
+o4,ip,2001:db8::1,full,untouched
+x1,person,Ana María Costa,full,untouched
+x1,person,Liam O'Neill,full,untouched
+x1,email,liam.oneill@example.org,full,full
+x1,organization,Cedar Bridge Ltd,full,full
+x2,person,Wei Chen,full,full
+x2,email,wei+ops@example.com,full,full
+x2,person,Mia Park,untouched,full
+x2,email,mia.park@example.net,full,full
+x2,location,Brisbane,full,full
+x3,person,Fatima al-Hassan,full,untouched
+x3,organization,Brookfield Legal LLP,full,full
+x3,location,London,full,untouched
+x4,organization,Red Kite Holdings Pty Ltd,full,full
+x4,person,Jordan Lee,full,full
+x4,person,Jordan Lee,full,full
+x4,address,"4 Wattle Lane, Perth WA 6000",full,full
+x5,person,Zoë Martin,full,untouched
+x5,date of birth,1985-07-09,full,full
+x5,address,"Flat 3, 14 West Road, Bristol BS1 4AA",full,full
+x6,date of birth,06/11/1979,full,full
+x6,location,Melbourne,full,full
+x6,person,Sam Patel,full,full
+x7,person,Emma Ng,full,full
+x7,date of birth,21st March 1992,full,full
+x7,organization,Silver Fern Bank,full,full
+x7,location,Auckland,full,full
+x8,person,MÁRTA KOVÁCS,full,untouched
+x8,date of birth,14.02.1981,full,full
+x8,location,Budapest,full,full
+x9,person,Jean-Luc Bernard,full,full
+x9,date of birth,"January 2, 1967",full,full
+x10,person,Søren Jensen,full,untouched
+x10,location,Copenhagen,full,full
+x10,location,Berlin,full,untouched
+x10,email,s.jensen@example.org,full,full
+x11,organization,Juniper Accounting Inc.,full,partial
+x11,address,"45 Market St, San Francisco, CA 94105",full,full
+x12,address,"21 Rose Street
+Edinburgh EH2 2AA",full,untouched
+x12,telephone,+44 20 7946 0958,full,full
+x13,person,A. B. Kumar,full,untouched
+x13,address,"Unit 8, 29 Lake Drive, Toronto, ON M5V 2T6",full,full
+x14,address,"77 North Ave, Boston MA 02110",full,full
+x14,address,"190 State St, Boston MA 02109",full,full
+x15,email,hr-team@dept.example.com,full,full
+x15,email,billing_2@example.net,full,full
+x15,email,hr-team@dept.example.com,full,full
+x16,email,HELLO@EXAMPLE.ORG,full,full
+x16,telephone,020 7946 0123,full,untouched
+x16,telephone,+1-202-555-0178,full,full
+x17,telephone,(212) 555-0142,full,partial
+x17,telephone,+61412345678,full,full
+x18,telephone,0412 345 678,full,untouched
+x18,telephone,03 5550 1234,full,untouched
+x18,person,Chris Wu,full,full
+x19,telephone,+12025550136,full,full
+x19,email,case+123@example.com,full,full
+x20,telephone,202.555.0100,full,full
+x21,ip,203.0.113.19,full,full
+x21,ip,198.51.100.2,full,full
+x22,ip,2001:db8:abcd::42,full,untouched
+x22,ip,2001:db8::a,full,untouched
+x23,email,a@example.org,full,full
+x23,ip,192.0.2.1,full,full
+x23,ip,192.0.2.1,full,full
+x24,ip,2001:0db8:0000:0000:0000:0000:0000:0001,full,full
+x24,ip,203.0.113.8,full,full
+x25,email,user42@example.net,full,full
+x25,ip,198.51.100.44,full,full
+x25,person,Robin Miles,full,untouched
+x26,payment_card,4111111111111111,full,full
+x26,person,Jamie Reed,full,full
+x27,payment_card,5555-5555-5555-4444,full,full
+x27,payment_card,4242 4242 4242 4242,full,full
+x28,person,Taylor King,full,untouched
+x28,payment_card,3782 822463 10005,full,full
+x29,payment_card,4000 0000 0000 0002,full,full
+x29,email,finance@example.org,full,full
+x30,payment_card,4012888888881881,full,full
+x30,telephone,+1 202 555 0199,full,full
+x30,ip,192.0.2.88,full,full
+x31,organization,Oriole Partners LLC,full,full
+x31,organization,Marble Hill Corp,full,full
+x31,location,New York,full,full
+x32,person,May Young,full,full
+x32,organization,Coastal University,full,full
+x32,person,May Young,full,full
+x33,person,José da Silva,full,full
+x33,person,Rina Shah,full,full
+x33,organization,Pacific Orchard Group,full,full
+x33,location,São Paulo,full,untouched
+x34,person,Anne-Marie D’Arcy,full,untouched
+x34,date of birth,9 Sep 1994,full,full
+x35,person,Alex Kim,full,full
+x35,person,Alex Kim,full,full
+x35,email,last@example.com,full,full
