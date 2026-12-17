@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "privacyspell"
+version = "0.1.0"
+description = "Local reversible PII redaction for UTF-8 text"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "onnxruntime>=1.22,<2", "tokenizers>=0.21,<1"]
+
+[project.scripts]
+privacyspell = "privacyspell.__main__:main"
+
+[project.gui-scripts]
+privacyspell-gui = "privacyspell.gui:main"
+
+[tool.setuptools.package-data]
+privacyspell = ["NOTICE.txt"]

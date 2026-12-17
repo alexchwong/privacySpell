@@ -1,0 +1,67 @@
+"""One private mapping per invocation. Restoration is model-independent."""
+from collections import Counter
+import json
+import secrets
+
+from .detection import scan, TOKEN
+from .storage import publish, read_json
+
+
+def redact(text, *, map_path, rules=None):
+    """Return masked text only after writing a new private map."""
+    hits = scan(text, rules=rules)
+    session = secrets.token_hex(16)
+    while session in text:
+        session = secrets.token_hex(16)
+    counters = Counter()
+    tokens = {}
+    for hit in hits:
+        value = hit["text"]
+        if value not in tokens:
+            label = hit["category"].upper().replace(" ", "_")
+            counters[label] += 1
+            tokens[value] = f"[[{session}_{label}_{counters[label]}]]"
+
+    # Walk backwards in the original text so replacement lengths never shift offsets.
+    parts = []
+    cursor = len(text)
+    for hit in reversed(hits):
+        parts.extend((text[hit["end"]:cursor], tokens[hit["text"]]))
+        cursor = hit["start"]
+    parts.append(text[:cursor])
+    masked = "".join(reversed(parts))
+    mapping = dict(version=1, session=session, entries={k: v for v, k in tokens.items()})
+    publish(map_path, json.dumps(mapping, ensure_ascii=False).encode())
+    return masked
+
+
+def _entries(path):
+    data = read_json(path)
+    if set(data) != {"version", "session", "entries"}:
+        raise ValueError
+    session, entries = data["session"], data["entries"]
+    if type(data["version"]) is not int or data["version"] != 1:
+        raise ValueError
+    if not isinstance(session, str) or len(session) != 32 or any(ch not in "0123456789abcdef" for ch in session):
+        raise ValueError
+    if not isinstance(entries, dict) or len(set(entries.values())) != len(entries):
+        raise ValueError
+    for token, value in entries.items():
+        match = TOKEN.fullmatch(token)
+        if (not match or match[1] != session or match[2] != match[2].upper()
+                or match[3].startswith("0") or not isinstance(value, str)
+                or not value.encode("utf-8") or session in value):
+            raise ValueError
+    return entries
+
+
+def restore(text, *, map_path):
+    """Expand known complete tokens in a single pass, preserving other edits."""
+    text.encode("utf-8")
+    try:
+        entries = _entries(map_path)
+    except Exception:
+        raise ValueError("Cannot read a valid privacySpell map.") from None
+    if any(match[0] not in entries for match in TOKEN.finditer(text)):
+        raise ValueError("Unknown placeholder. Check the selected map and text.")
+    return TOKEN.sub(lambda match: entries[match[0]], text)

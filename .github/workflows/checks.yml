@@ -1,0 +1,36 @@
+name: Installed package
+on:
+  push:
+    branches: [devel]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the wheel and verified model
+        run: |
+          python -m pip wheel --no-deps . -w dist
+          python -m pip install dist/*.whl
+          python -m pip check
+          curl -fL --retry 2 -o "$RUNNER_TEMP/model.zip" https://github.com/gregmos/PII-Shield/releases/download/v2.2.0/gliner-pii-base-v1.0.zip
+          python -m privacyspell.setup_model "$RUNNER_TEMP/model.zip"
+      - name: Exercise installed interfaces
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a python -m unittest discover -s tests -v
+          else
+            python -m unittest discover -s tests -v
+          fi
+          python tests/metrics.py
