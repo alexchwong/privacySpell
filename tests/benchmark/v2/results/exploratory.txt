@@ -1,0 +1,50 @@
+{
+  "person": [
+    5.3321011629996065,
+    {
+      "tp": 108,
+      "fp": 39,
+      "full": 115,
+      "partial": 18,
+      "missed": 11,
+      "nonalphanumeric_gaps": 1,
+      "excess_chars": 178
+    }
+  ],
+  "date of birth": [
+    8.582226102998902,
+    {
+      "tp": 109,
+      "fp": 39,
+      "full": 116,
+      "partial": 18,
+      "missed": 10,
+      "nonalphanumeric_gaps": 1,
+      "excess_chars": 178
+    }
+  ],
+  "credit card number": [
+    11.863814766998985,
+    {
+      "tp": 111,
+      "fp": 40,
+      "full": 119,
+      "partial": 18,
+      "missed": 7,
+      "nonalphanumeric_gaps": 1,
+      "excess_chars": 178
+    }
+  ],
+  "phone number": [
+    15.037594240000544,
+    {
+      "tp": 113,
+      "fp": 40,
+      "full": 121,
+      "partial": 18,
+      "missed": 5,
+      "nonalphanumeric_gaps": 1,
+      "excess_chars": 178
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+mode,stage,case_id,start,end,value,category,exact,affected_gold,added_sensitive_chars
+independent-1,person,case-01,44,52,Mia Park,person,True,"[('Mia Park', 'person')]",8
+independent-1,person,case-04,0,3,May,person,True,"[('May', 'person')]",3
+independent-1,person,case-04,28,36,may west,person,False,"[('""may west""@example.com', 'email')]",8
+independent-1,organization,case-04,28,36,may west,organization,False,"[('""may west""@example.com', 'email')]",8
+independent-1,location,case-01,44,52,Mia Park,location,False,"[('Mia Park', 'person')]",8
+independent-1,location,case-28,10,20,Building A,location,False,"[(""Building A, 1 King's Walk, Dublin"", 'address')]",10
+independent-1,date of birth,case-16,5,9,1980,date of birth,True,"[('1980', 'date of birth')]",4
+independent-1,email,case-04,28,36,may west,email,False,"[('""may west""@example.com', 'email')]",8
+independent-1,email,case-42,67,80,@@example.org,email,False,[],0
+independent-1,phone number,case-10,5,20,+1‑202‑555‑0114,telephone,True,"[('+1‑202‑555‑0114', 'telephone')]",15
+independent-1,phone number,case-11,37,54,+33 1 23 45 67 89,telephone,True,"[('+33 1 23 45 67 89', 'telephone')]",17
+independent-1,phone number,case-12,116,131,+61 412 345 612,telephone,True,"[('+61\xa0412\xa0345\xa0612', 'telephone')]",15
+independent-1,phone number,case-17,14,33,4111 1111 1111 1111,telephone,False,"[('4111\xa01111\xa01111\xa01111', 'payment_card')]",19
+independent-1,phone number,case-19,24,43,4242‑4242‑4242‑4242,telephone,False,"[('4242‑4242‑4242‑4242', 'payment_card')]",19
+independent-1,IP address,case-17,14,33,4111 1111 1111 1111,ip,False,"[('4111\xa01111\xa01111\xa01111', 'payment_card')]",19
+independent-1,credit card number,case-11,37,54,+33 1 23 45 67 89,payment_card,False,"[('+33 1 23 45 67 89', 'telephone')]",17
+independent-1,credit card number,case-17,14,33,4111 1111 1111 1111,payment_card,True,"[('4111\xa01111\xa01111\xa01111', 'payment_card')]",19
+independent-1,credit card number,case-19,24,43,4242‑4242‑4242‑4242,payment_card,True,"[('4242‑4242‑4242‑4242', 'payment_card')]",19
+successive,person,case-01,44,52,Mia Park,person,True,"[('Mia Park', 'person')]",8
+successive,person,case-04,0,3,May,person,True,"[('May', 'person')]",3
+successive,person,case-04,28,36,may west,person,False,"[('""may west""@example.com', 'email')]",8
+successive,location,case-28,10,20,Building A,location,False,"[(""Building A, 1 King's Walk, Dublin"", 'address')]",10
+successive,date of birth,case-16,5,9,1980,date of birth,True,"[('1980', 'date of birth')]",4
+successive,email,case-42,67,80,@@example.org,email,False,[],0
+successive,phone number,case-10,5,20,+1‑202‑555‑0114,telephone,True,"[('+1‑202‑555‑0114', 'telephone')]",15
+successive,phone number,case-11,37,54,+33 1 23 45 67 89,telephone,True,"[('+33 1 23 45 67 89', 'telephone')]",17
+successive,phone number,case-12,116,131,+61 412 345 612,telephone,True,"[('+61\xa0412\xa0345\xa0612', 'telephone')]",15
+successive,phone number,case-17,14,33,4111 1111 1111 1111,telephone,False,"[('4111\xa01111\xa01111\xa01111', 'payment_card')]",19
+successive,phone number,case-19,24,43,4242‑4242‑4242‑4242,telephone,False,"[('4242‑4242‑4242‑4242', 'payment_card')]",19

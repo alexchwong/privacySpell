@@ -1,0 +1,45 @@
+01|From: [p|Wei Chen] <[e|wei+sales@example.org]>\r\nTo: [p|Mia Park] <[e|mia.park@example.net]>\r\nSubject: dispatch
+02|🗂 Witness [p|Núria D’Arcy] ([e|nuria.o'neil@example.org]) copied [p|J. R. Wu] <[e|jr_wu@sub.example.com]>.
+03|{"agent":"[p|李明]","reply":"[e|李明@example.org]","backup":"[p|Anne-Marie Dupré]","cc":"[e|a+b-c@example.net]"}
+04|[p|May] signs as [p|May]. Reply to [e|"may west"@example.com] or [e|may%team@example.org].
+05|[o|Glass Orchard GmbH] acquired [o|Three Rivers S.A.] in [l|Łódź], then relocated to [l|Aix-en-Provence].
+06|Venue: [l|St. John’s] → [l|Québec City]. Hosts: [o|R&D North] / [o|Cobalt & Finch LLP].
+07|[o|株式会社青空] opened offices in [l|東京] and [l|大阪]. Its partner is [o|North Sun KK].
+08|The bank [o|Harbour Mutual] lent to [o|Apple Tree Ltd] in [l|Reading]. The hearing moved to [l|Bath].
+09|Billing: [a|Suite 3B, 7–9 Hill Rd, York YO1 7AA]\nDelivery: [a|PO Box 81, Leeds LS1 1AA]\nOffice [t|+44 (0)20 7946 0155] / fax [t|020 7946 0188 ext. 52]
+10|Call [t|+1‑202‑555‑0114] at [a|44½ Lake Street, Apt 6] or [t|2025550198] at [a|Room 5, 2 Fifth Ave].
+11|Old: [a|8 rue de l’Église, 75005 Paris], [t|+33 1 23 45 67 89]. New: [a|12 Bahnhofstraße, 10115 Berlin], [t|+49 30 12345678].
+12|Ship to [a|Flat 2\n18 Queens Road\nBristol BS8 1AA]. Return to [a|Locked Bag 12, Perth WA 6000]. Phone [t|(415) 555-0104 x204] or [t|+61 412 345 612].
+13|DOB [d|29 February 2000] / [d|1996-02-29]. Client IPs [i|192.0.2.10]:443 and [[i|2001:db8::f]]:8080.
+14|{"dob":"[d|03/04/1988]","peer":"[i|::ffff:192.0.2.20]","prior_dob":"[d|1988年4月3日]","gateway":"[i|::1]"}
+15|Birth dates [d|1st Jan ’76] and [d|September 9, 2001]. Sources [i|fe80::1]%eth0 and [i|2001:db8:0:1::42]/64. Issued 2023-02-02.
+16|Born [d|1980] and [d|May 1978] respectively. Network log [i|198.51.100.33]→[i|2001:0db8:0000:0000:0000:0000:0000:0003].
+17|[p|Jan West] used [c|4111 1111 1111 1111]. [p|Al Li] used [c|5555-5555-5555-4444].
+18|Cardholders: [p|L. O’Brien] / [p|Renée Müller]. Test PANs [c|3782 822463 10005] / [c|30569309025904].
+19|[p|Tariq ibn Ali] paid with [c|4242‑4242‑4242‑4242]. Refund to [p|Jo Ng], card [c|4000 0000\n0000 0002].
+20|holder=[p|KIM, Min-Ji];pan=[c|6011111111111117];proxy=[p|Sam de la Cruz];replacement=[c|3530 1113 3330 0000]
+21|For [o|Signal + Pine Inc.] contact [e|legal!desk@example.net]. For [o|Sandstone Co.] try [e|sales@xn--bcher-kva.example].
+22|[o|Blue Harbour University] <[e|intake@dept.example.edu]> and [o|West Lab] <[e|lab@west.example.org]> co-signed.
+23|Vendor [o|57 North BV] uses [e|first.last+case42@example.com]. Contractor [o|K&K] uses [e|a=b@example.org].
+24|Mail [e|admin&ops@example.org] at [o|Marigold Trust] or [e|desk@example.net] at [o|Nine Oaks plc].
+25|Meet in [l|The Hague] before travelling to [l|São Tomé]. Postal addresses: [a|c/o Unit 7, 4 Wind St, York] and [a|PO Box 9, Cork].
+26|Route: [l|Paris] / [l|New South Wales]. Drop points: [a|27B High St] / [a|2-4 Bridge Rd].
+27|[l|香港] office: [a|九龍彌敦道88號]. [l|Tokyo] office: [a|1-2-3 Shibuya, Shibuya-ku].
+28|Ship from [a|Building A, 1 King's Walk, Dublin] to [a|6B Park Lane, London]. Stops include [l|King’s Lynn] and [l|Newcastle upon Tyne].
+29|Born [d|4 Jul 1983]. Contact [t|+12025550171]. Spouse born [d|07.12.1995], contact [t|+1 (202) 555-0181 ext 3].
+30|DOB: [d|15/08/72] | tel: [t|03 5550 1245] | DOB: [d|8 Aug 2008] | tel: [t|+61-2-5550-1234]
+31|The twins were born on [d|12 December 1990]. Both records show DOB [d|12 December 1990]. Call [t|202.555.0123] / [t|+44 7700 900123].
+32|Birth date [d|1999/09/09] (corrected from DOB [d|1999/09/08]). Switchboard [t|+81 3 1234 5678], direct [t|+1 202 555 0147 #12].
+33|Authorization from [i|203.0.113.73] for [c|4111111111111111], reversal from [i|2001:db8::a] for [c|4242424242424242].
+34|src=[[i|2001:DB8:ACAD::20]]:8443; dst=[i|198.51.100.4]:80; cards=[c|4012 8888 8888 1881],[c|378282246310005]
+35|IP [i|::ffff:203.0.113.10] repeated [i|::ffff:203.0.113.10]. Card [c|5555 5555 5555 4444] replaced with [c|4000-0000-0000-0002].
+36|Peer [i|2001:db8::] used [c|6011 1111 1111 1117]. Peer [i|192.0.2.66] used [c|3530111333300000].
+37|Please read the minutes. May I return the signed form by Friday?
+38|Working group, board of directors, finance department and customer support.
+39|Turn left at the bridge, then follow the road to the station.
+40|Unit price 12.50. Box count 24. Floor area 100 square metres.
+41|Issued 12 December 1990, reviewed 07.12.1995, expires 2029-12-31.
+42|The account handle is @example. Invalid email examples include name@@example.org and help@.
+43|Order reference 2025-001234. Inventory count 1234567. Version 12.34.5678.
+44|Rejected IPs 999.999.999.999 and 2001:db8::1::2. Build v1.2.3.4-beta.
+45|Checksum 1234 5678 9012 3456. Card ending 4242. Ticket 123-45-67.

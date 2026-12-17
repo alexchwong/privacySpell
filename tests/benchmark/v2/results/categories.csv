@@ -1,0 +1,181 @@
+mode,stage,category,gold,hits,fp,full
+independent-1,baseline,person,16,11,2,11
+independent-1,baseline,organization,16,14,6,16
+independent-1,baseline,location,16,11,3,14
+independent-1,baseline,address,16,13,3,14
+independent-1,baseline,date of birth,16,13,3,14
+independent-1,baseline,email,16,12,3,12
+independent-1,baseline,telephone,16,6,14,6
+independent-1,baseline,ip,16,13,3,13
+independent-1,baseline,payment_card,16,13,1,13
+independent-1,person,person,16,13,3,13
+independent-1,person,organization,16,14,6,16
+independent-1,person,location,16,11,3,14
+independent-1,person,address,16,13,3,14
+independent-1,person,date of birth,16,13,3,14
+independent-1,person,email,16,12,3,12
+independent-1,person,telephone,16,6,14,6
+independent-1,person,ip,16,13,3,13
+independent-1,person,payment_card,16,13,1,13
+independent-1,organization,person,16,11,2,11
+independent-1,organization,organization,16,14,7,16
+independent-1,organization,location,16,11,3,14
+independent-1,organization,address,16,13,3,14
+independent-1,organization,date of birth,16,13,3,14
+independent-1,organization,email,16,12,3,12
+independent-1,organization,telephone,16,6,14,6
+independent-1,organization,ip,16,13,3,13
+independent-1,organization,payment_card,16,13,1,13
+independent-1,location,person,16,11,2,12
+independent-1,location,organization,16,14,6,16
+independent-1,location,location,16,11,5,14
+independent-1,location,address,16,13,3,14
+independent-1,location,date of birth,16,13,3,14
+independent-1,location,email,16,12,3,12
+independent-1,location,telephone,16,6,14,6
+independent-1,location,ip,16,13,3,13
+independent-1,location,payment_card,16,13,1,13
+independent-1,address,person,16,11,2,11
+independent-1,address,organization,16,14,6,16
+independent-1,address,location,16,11,3,14
+independent-1,address,address,16,13,3,14
+independent-1,address,date of birth,16,13,3,14
+independent-1,address,email,16,12,3,12
+independent-1,address,telephone,16,6,14,6
+independent-1,address,ip,16,13,3,13
+independent-1,address,payment_card,16,13,1,13
+independent-1,date of birth,person,16,11,2,11
+independent-1,date of birth,organization,16,14,6,16
+independent-1,date of birth,location,16,11,3,14
+independent-1,date of birth,address,16,13,3,14
+independent-1,date of birth,date of birth,16,14,3,15
+independent-1,date of birth,email,16,12,3,12
+independent-1,date of birth,telephone,16,6,14,6
+independent-1,date of birth,ip,16,13,3,13
+independent-1,date of birth,payment_card,16,13,1,13
+independent-1,email,person,16,11,2,11
+independent-1,email,organization,16,14,6,16
+independent-1,email,location,16,11,3,14
+independent-1,email,address,16,13,3,14
+independent-1,email,date of birth,16,13,3,14
+independent-1,email,email,16,12,5,12
+independent-1,email,telephone,16,6,14,6
+independent-1,email,ip,16,13,3,13
+independent-1,email,payment_card,16,13,1,13
+independent-1,phone number,person,16,11,2,11
+independent-1,phone number,organization,16,14,6,16
+independent-1,phone number,location,16,11,3,14
+independent-1,phone number,address,16,13,3,14
+independent-1,phone number,date of birth,16,13,3,14
+independent-1,phone number,email,16,12,3,12
+independent-1,phone number,telephone,16,9,16,9
+independent-1,phone number,ip,16,13,3,13
+independent-1,phone number,payment_card,16,13,1,15
+independent-1,IP address,person,16,11,2,11
+independent-1,IP address,organization,16,14,6,16
+independent-1,IP address,location,16,11,3,14
+independent-1,IP address,address,16,13,3,14
+independent-1,IP address,date of birth,16,13,3,14
+independent-1,IP address,email,16,12,3,12
+independent-1,IP address,telephone,16,6,14,6
+independent-1,IP address,ip,16,13,4,13
+independent-1,IP address,payment_card,16,13,1,14
+independent-1,credit card number,person,16,11,2,11
+independent-1,credit card number,organization,16,14,6,16
+independent-1,credit card number,location,16,11,3,14
+independent-1,credit card number,address,16,13,3,14
+independent-1,credit card number,date of birth,16,13,3,14
+independent-1,credit card number,email,16,12,3,12
+independent-1,credit card number,telephone,16,6,14,7
+independent-1,credit card number,ip,16,13,3,13
+independent-1,credit card number,payment_card,16,15,2,15
+successive,baseline,person,16,11,2,11
+successive,baseline,organization,16,14,6,16
+successive,baseline,location,16,11,3,14
+successive,baseline,address,16,13,3,14
+successive,baseline,date of birth,16,13,3,14
+successive,baseline,email,16,12,3,12
+successive,baseline,telephone,16,6,14,6
+successive,baseline,ip,16,13,3,13
+successive,baseline,payment_card,16,13,1,13
+successive,person,person,16,13,3,13
+successive,person,organization,16,14,6,16
+successive,person,location,16,11,3,14
+successive,person,address,16,13,3,14
+successive,person,date of birth,16,13,3,14
+successive,person,email,16,12,3,12
+successive,person,telephone,16,6,14,6
+successive,person,ip,16,13,3,13
+successive,person,payment_card,16,13,1,13
+successive,organization,person,16,13,3,13
+successive,organization,organization,16,14,6,16
+successive,organization,location,16,11,3,14
+successive,organization,address,16,13,3,14
+successive,organization,date of birth,16,13,3,14
+successive,organization,email,16,12,3,12
+successive,organization,telephone,16,6,14,6
+successive,organization,ip,16,13,3,13
+successive,organization,payment_card,16,13,1,13
+successive,location,person,16,13,3,13
+successive,location,organization,16,14,6,16
+successive,location,location,16,11,4,14
+successive,location,address,16,13,3,14
+successive,location,date of birth,16,13,3,14
+successive,location,email,16,12,3,12
+successive,location,telephone,16,6,14,6
+successive,location,ip,16,13,3,13
+successive,location,payment_card,16,13,1,13
+successive,address,person,16,13,3,13
+successive,address,organization,16,14,6,16
+successive,address,location,16,11,4,14
+successive,address,address,16,13,3,14
+successive,address,date of birth,16,13,3,14
+successive,address,email,16,12,3,12
+successive,address,telephone,16,6,14,6
+successive,address,ip,16,13,3,13
+successive,address,payment_card,16,13,1,13
+successive,date of birth,person,16,13,3,13
+successive,date of birth,organization,16,14,6,16
+successive,date of birth,location,16,11,4,14
+successive,date of birth,address,16,13,3,14
+successive,date of birth,date of birth,16,14,3,15
+successive,date of birth,email,16,12,3,12
+successive,date of birth,telephone,16,6,14,6
+successive,date of birth,ip,16,13,3,13
+successive,date of birth,payment_card,16,13,1,13
+successive,email,person,16,13,3,13
+successive,email,organization,16,14,6,16
+successive,email,location,16,11,4,14
+successive,email,address,16,13,3,14
+successive,email,date of birth,16,14,3,15
+successive,email,email,16,12,4,12
+successive,email,telephone,16,6,14,6
+successive,email,ip,16,13,3,13
+successive,email,payment_card,16,13,1,13
+successive,phone number,person,16,13,3,13
+successive,phone number,organization,16,14,6,16
+successive,phone number,location,16,11,4,14
+successive,phone number,address,16,13,3,14
+successive,phone number,date of birth,16,14,3,15
+successive,phone number,email,16,12,4,12
+successive,phone number,telephone,16,9,16,9
+successive,phone number,ip,16,13,3,13
+successive,phone number,payment_card,16,13,1,15
+successive,IP address,person,16,13,3,13
+successive,IP address,organization,16,14,6,16
+successive,IP address,location,16,11,4,14
+successive,IP address,address,16,13,3,14
+successive,IP address,date of birth,16,14,3,15
+successive,IP address,email,16,12,4,12
+successive,IP address,telephone,16,9,16,9
+successive,IP address,ip,16,13,3,13
+successive,IP address,payment_card,16,13,1,15
+successive,credit card number,person,16,13,3,13
+successive,credit card number,organization,16,14,6,16
+successive,credit card number,location,16,11,4,14
+successive,credit card number,address,16,13,3,14
+successive,credit card number,date of birth,16,14,3,15
+successive,credit card number,email,16,12,4,12
+successive,credit card number,telephone,16,9,16,9
+successive,credit card number,ip,16,13,3,13
+successive,credit card number,payment_card,16,13,1,15

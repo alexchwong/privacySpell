@@ -1,0 +1,21 @@
+mode,stage,seconds,tp,fp,full,partial,missed,nonalphanumeric_gaps,excess_chars,recall_pct,precision_pct,added_hits,added_fp,added_full
+independent-1,baseline,2.3119,106,38,113,17,14,1,178,73.611,73.611,0,0,0
+independent-1,person,2.0632,108,39,115,18,11,1,178,75.0,73.469,2,1,2
+independent-1,organization,1.977,106,39,113,18,13,1,178,73.611,73.103,0,1,0
+independent-1,location,2.0349,106,40,114,17,13,2,178,73.611,72.603,0,2,1
+independent-1,address,1.9515,106,38,113,17,14,1,178,73.611,73.611,0,0,0
+independent-1,date of birth,2.0449,107,38,114,17,13,1,178,74.306,73.793,1,0,1
+independent-1,email,1.9844,106,40,113,18,13,1,191,73.611,72.603,0,2,0
+independent-1,phone number,1.9514,109,40,118,17,9,1,178,75.694,73.154,3,2,5
+independent-1,IP address,1.9471,106,39,114,17,13,1,178,73.611,73.103,0,1,1
+independent-1,credit card number,1.9952,108,39,116,17,11,1,178,75.0,73.469,2,1,3
+successive,baseline,2.1567,106,38,113,17,14,1,178,73.611,73.611,0,0,0
+successive,person,4.0633,108,39,115,18,11,1,178,75.0,73.469,2,1,2
+successive,organization,5.9966,108,39,115,18,11,1,178,75.0,73.469,0,0,0
+successive,location,7.8947,108,40,115,18,11,2,178,75.0,72.973,0,1,0
+successive,address,9.805,108,40,115,18,11,2,178,75.0,72.973,0,0,0
+successive,date of birth,11.846,109,40,116,18,10,2,178,75.694,73.154,1,0,1
+successive,email,13.9961,109,41,116,18,10,2,191,75.694,72.667,0,1,0
+successive,phone number,15.9559,112,43,121,18,5,2,191,77.778,72.258,3,2,5
+successive,IP address,17.9704,112,43,121,18,5,2,191,77.778,72.258,0,0,0
+successive,credit card number,19.9676,112,43,121,18,5,2,191,77.778,72.258,0,0,0
