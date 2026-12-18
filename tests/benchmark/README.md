@@ -1,6 +1,6 @@
 # Detection benchmark v1
 
-Run `python tests/metrics.py` from the project root with the installed package and local model. The existing CI command now exercises all 48 synthetic documents. No GUI import or Node dependency is needed for privacySpell. The launcher rejects changes to the manifest, inputs, annotations, rules, adapter, splits or scoring code. Keep v1 unchanged. Create a new directory and version for different cases, labels or scoring.
+Run `python tests/metrics.py` from the project root with the installed package and `PRIVACYSPELL_MODEL` set to the absolute path of `models/gliner-pii-base-v1.0/`, as in the [setup guide](../../README.md#install). The existing CI command now exercises all 48 synthetic documents. No GUI import or Node dependency is needed for privacySpell. The launcher rejects changes to the manifest, inputs, annotations, rules, adapter, splits or scoring code. Keep v1 unchanged. Create a new directory and version for different cases, labels or scoring.
 
 ## What to compare
 
@@ -11,15 +11,17 @@ Run `python tests/metrics.py` from the project root with the installed package a
 
 ## Reproduce the comparison
 
-Use the installed privacySpell environment from the setup guide. For the comparison only, install Node and use the full verified GLiNER archive extracted to a directory containing gliner-pii-base-v1.0/model.onnx and its tokenizer and configuration files. Keep the verified archive and generated data outside the repository. Run from the privacySpell root in Bash, setting MODELS to that absolute parent directory.
+Use the installed privacySpell environment from the setup guide. For the comparison only, install Node and extract the full GLiNER archive verified during setup to `models/pii-shield/gliner-pii-base-v1.0/`. PII-Shield needs the configuration files as well as the ONNX model and tokenizer, so keep this copy separate from the standard installation. Run from the privacySpell root in Bash. Generated predictions and runtime data go in a temporary directory outside the checkout.
 
 ```sh
+MODELS="$PWD/models/pii-shield"
+python -m zipfile -e models/gliner-pii-base-v1.0.zip "$MODELS/gliner-pii-base-v1.0"
 scratch=$(mktemp -d)
 git clone https://github.com/gregmos/PII-Shield.git "$scratch/shield"
 git -C "$scratch/shield" checkout --detach e2e0fed96c93bcbb87857ee600c379556fb36c27
 shield="$scratch/shield/nodejs-v2"
 runner="$PWD/tests/benchmark/v1/shield.mjs"
-export PII_SHIELD_MODELS_DIR="${MODELS:?Set MODELS to the extracted parent directory}"
+export PII_SHIELD_MODELS_DIR="$MODELS"
 export PII_SHIELD_DATA_DIR="$scratch/runtime"
 export PRIVACYSPELL_MODEL="$MODELS/gliner-pii-base-v1.0"
 (cd "$shield" && npm ci --ignore-scripts --no-audit --no-fund && node --import tsx "$runner" --setup)

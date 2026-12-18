@@ -6,7 +6,7 @@ import re
 import warnings
 
 from .recognizers import EXTENSION, additional_matches, normalize_separators
-from .storage import read_json
+from .storage import parse_json, read_json
 
 # The full reserved token shape is protected even inside a wider match.
 TOKEN = re.compile(r"\[\[([0-9a-fA-F]{32})_([a-zA-Z][a-zA-Z0-9_]*)_([0-9]+)\]\]")
@@ -51,8 +51,7 @@ def _categories(values):
     return tuple(values)
 
 
-def _rules(path):
-    config = {} if path is None else read_json(path)
+def _rules(config):
     if not isinstance(config, dict) or config.keys() - {"patterns", "include", "exclude", "categories"}:
         raise ValueError("Invalid rules")
     for key, values in config.items():
@@ -80,9 +79,10 @@ def _rules(path):
     return include, exclude, patterns, selected
 
 
-def _settings(rules, categories, person_audit):
+def _settings(rules, categories, person_audit, *, rules_text=None):
     try:
-        include, exclude, patterns, selected = _rules(rules)
+        config = parse_json(rules_text) if rules_text is not None else ({} if rules is None else read_json(rules))
+        include, exclude, patterns, selected = _rules(config)
     except (OSError, TypeError, ValueError, re.error, Warning):
         raise ValueError("Check the rules file, patterns, exclusions and categories.") from None
     if categories is not None:

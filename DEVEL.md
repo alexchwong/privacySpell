@@ -1,8 +1,9 @@
 # Developer quickstart
 
-Follow [the setup guide](README.md#install) from a clean checkout. For iteration use the activated virtual environment and a local editable install.
+Follow [the setup guide](README.md#install) from a clean checkout to install GLiNER under the gitignored `models/` directory. For iteration use the activated virtual environment and a local editable install. From the checkout root, set the model path again if you started a new shell.
 
 ```sh
+export PRIVACYSPELL_MODEL="$PWD/models/gliner-pii-base-v1.0"
 python -m pip install -e .
 python -m unittest discover -s tests -p test_privacyspell.py -k test_real_cpu
 python -m unittest discover -s tests -v
@@ -10,9 +11,9 @@ python tests/metrics.py
 python -m privacyspell.gui
 ```
 
-Exercise the example from Scan to Restore. Verify a second attempt at the same destination reports a failure and clears the old result. On headless Linux run the full suite with `xvfb-run -a python -m unittest discover -s tests -v`. Use a clean environment with Tk and the configured CPU model. Inspect skips. All fixtures are synthetic. The metrics script compares exact character offsets and categories. A wider span counts as a miss and an extra detection.
+Exercise the example from Detect to Restore in the browser and check that both handoffs happen without re-entering text or choosing a map file. The automated suite exercises the local HTTP endpoints without a display; use a clean environment with the configured CPU model. All fixtures are synthetic. The metrics script compares exact character offsets and categories. A wider span counts as a miss and an extra detection.
 
-For packaging, run `python -m pip wheel --no-deps . -w dist`. Install just the freshly built wheel with pip in a new virtual environment, run `python -m pip check` and repeat the full suite and metrics there. Keep model files, mappings and local data outside the source tree. Verify model distribution terms before any bundling.
+For packaging, run `python -m pip wheel --no-deps . -w dist`. Install just the freshly built wheel with pip in a new virtual environment, run `python -m pip check` and repeat the full suite and metrics there with the same `PRIVACYSPELL_MODEL` path. Keep model files under `models/` and out of the wheel. Keep mappings and local data outside the checkout. Verify model distribution terms before any bundling.
 
 ## Implementation notes
 

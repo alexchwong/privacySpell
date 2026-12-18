@@ -12,6 +12,8 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    env:
+      PRIVACYSPELL_MODEL: ${{ github.workspace }}/models/gliner-pii-base-v1.0
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,13 +26,10 @@ jobs:
           python -m pip wheel --no-deps . -w dist
           python -m pip install dist/*.whl
           python -m pip check
-          curl -fL --retry 2 -o "$RUNNER_TEMP/model.zip" https://github.com/gregmos/PII-Shield/releases/download/v2.2.0/gliner-pii-base-v1.0.zip
-          python -m privacyspell.setup_model "$RUNNER_TEMP/model.zip"
+          mkdir -p models
+          curl -fL --retry 2 -o models/gliner-pii-base-v1.0.zip https://github.com/gregmos/PII-Shield/releases/download/v2.2.0/gliner-pii-base-v1.0.zip
+          python -m privacyspell.setup_model models/gliner-pii-base-v1.0.zip
       - name: Exercise installed interfaces
         run: |
-          if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run -a python -m unittest discover -s tests -v
-          else
-            python -m unittest discover -s tests -v
-          fi
+          python -m unittest discover -s tests -v
           python tests/metrics.py

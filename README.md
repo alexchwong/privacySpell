@@ -1,12 +1,12 @@
 # privacySpell
 
-Scan UTF-8 text for personal information, replace matches with reusable placeholders, then restore them with a private JSON file. The Python module, CLI and desktop demo run locally on CPU. After setup they work offline without PyTorch.
+Scan UTF-8 text for personal information, replace matches with reusable placeholders, then restore them with a private map. The Python module, CLI and browser UI run locally on CPU. After setup they work offline without PyTorch.
 
 **Review before sharing.** A missed name stays in the text. A match may cover extra words. Keep the source, rules, scan results, map and restored files private. Anyone with the map can recover the original values.
 
 ## Install
 
-Use Python 3.11+ on Linux, macOS or WSL2 with a Linux filesystem. For the desktop demo use a graphical session with Tk. On Debian/Ubuntu install the matching python3-tk package if needed. On macOS use a Python build with Tcl/Tk. Check with `python3 -m tkinter`.
+Use Python 3.11+ on Linux, macOS or WSL2 with a Linux filesystem. The graphical interface uses your browser; Tk is not required.
 
 From the checkout, set up once in a new environment. Allow about 1.5 GB for the compressed and extracted model together.
 
@@ -14,14 +14,24 @@ From the checkout, set up once in a new environment. Allow about 1.5 GB for the 
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
-curl -fL -o gliner-pii-base-v1.0.zip https://github.com/gregmos/PII-Shield/releases/download/v2.2.0/gliner-pii-base-v1.0.zip
-python -m privacyspell.setup_model gliner-pii-base-v1.0.zip
+mkdir -p models
+export PRIVACYSPELL_MODEL="$PWD/models/gliner-pii-base-v1.0"
+curl -fL -o models/gliner-pii-base-v1.0.zip https://github.com/gregmos/PII-Shield/releases/download/v2.2.0/gliner-pii-base-v1.0.zip
+python -m privacyspell.setup_model models/gliner-pii-base-v1.0.zip
 privacyspell-gui
 ```
 
-Setup verifies the pinned archive checksum and installs the model and tokenizer under `~/.privacyspell`. To choose another location, export `PRIVACYSPELL_MODEL` pointing to an unused directory before setup and use the same setting for later scans. Processing never downloads files.
+Setup verifies the pinned archive checksum and installs the model and tokenizer in `models/gliner-pii-base-v1.0/`. Git ignores the entire `models/` directory. In new shells, export `PRIVACYSPELL_MODEL` again with the same absolute path before running the CLI, GUI, or Python API. To install elsewhere, set it to an unused directory before setup. When `PRIVACYSPELL_MODEL` is unset, standalone installs default to a checksum-named directory under `~/.privacyspell/`. Processing never downloads files.
 
-Select **Load example**, then **Scan**. Switch to **Redact**, choose a new private map path and click **Redact**. Click **Use as Restore input**, then **Restore**. For a saved result choose an unused destination before running. File mode preserves the original bytes through the CLI. Clear the file preview to return to pasted text.
+## Browser workflow
+
+`privacyspell-gui` starts a server on `127.0.0.1` and opens your default browser. If it doesn't open automatically, use the private launch URL printed in the terminal. Keep that URL private and press **Ctrl+C** in the terminal to stop the server.
+
+1. **Detect:** Paste text, open a UTF-8 file, or select **Load example**. Click **Detect** and review the matches.
+2. **Redact:** The original text and match table are already there. Click **Redact** to apply those exact matches without rescanning. Review the result before copying it.
+3. **Restore:** The redacted text and its private map are already there. You can edit the redacted text before clicking **Restore**. To keep the map for later use with the CLI, enter an unused path on a private local filesystem and click **Save private map**.
+
+Switching tabs preserves your work, but changing the original text or detection settings clears downstream results. Refreshing or closing the page discards the in-memory session. Save the map first if you need it later; never share it with the redacted text.
 
 ## Command line
 
@@ -52,7 +62,7 @@ Scan returns a list of dictionaries containing text, start (inclusive), end (exc
 
 ### Detection settings
 
-Scan and redact enable all nine built-in categories by default. To choose a subset, use **Categories** in the desktop demo, repeat `--category` on the CLI, or pass a Python list such as `categories=["email", "person"]`. A rules file can also specify `"categories": ["email", "person"]`. An explicit selection replaces the file selection. **Use rules/defaults** clears the desktop override. A narrower selection warns about omitted categories. It leaves custom patterns, literal includes and placeholder protection active.
+Scan and redact enable all nine built-in categories by default. To choose a subset, open **Detection settings** and select **Override categories from rules or defaults** in the browser UI, repeat `--category` on the CLI, or pass a Python list such as `categories=["email", "person"]`. A rules file can also specify `"categories": ["email", "person"]`. An explicit selection replaces the file selection. Clearing the browser override returns to the rules or defaults. A narrower selection warns about omitted categories. It leaves custom patterns, literal includes and placeholder protection active.
 
 Select **Person audit**, pass `--person-audit`, or set `person_audit=True` on scan or redact for a focused second pass. It requires the person category and is off by default. It adds nonoverlapping person matches and case-sensitive whole-word repeats in the same document. An ambiguous word like May can be masked where it has a different meaning. Review the output before sharing. The extra pass increases scan time.
 

@@ -1,105 +1,122 @@
-"""Exercise the real desktop and installed subprocesses on a graphical host."""
+"""Exercise the installed browser app over loopback without a display."""
+from contextlib import redirect_stderr, redirect_stdout
+from http.client import HTTPConnection
+from io import StringIO
 import json
-import os
 from pathlib import Path
-import subprocess
-import sys
-import tempfile
-import time
-import tkinter as tk
+import stat
+from tempfile import TemporaryDirectory
+from threading import Thread
 import unittest
 from unittest.mock import patch
 
-from privacyspell.gui import Demo, EXAMPLE
+from privacyspell import restore
+from privacyspell import gui
 
 
-@unittest.skipUnless(sys.platform == "darwin" or os.environ.get("DISPLAY"), "requires a display")
-class Desktop(unittest.TestCase):
-    def test_cli_round_trip(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = tk.Tk()
-            self.addCleanup(root.destroy)
-            app = Demo(root)
-            directory = Path(folder)
-            mapping = str(directory / "private.json")
-            saved = directory / "restored.txt"
+class Browser(unittest.TestCase):
+    def setUp(self):
+        self.server = gui._LocalServer()
+        self.addCleanup(self.server.server_close)
+        thread = Thread(target=self.server.serve_forever, kwargs={"poll_interval": .01}, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(self.server.shutdown)
 
-            def run(action):
-                root.update()
-                start = time.monotonic()
-                with patch("privacyspell.gui.subprocess.run", wraps=subprocess.run) as calls:
-                    app.run.invoke()
-                    self.assertTrue(app.run.instate(["disabled"]))
-                    while app.run.instate(["disabled"]):
-                        root.update()
-                        time.sleep(.02)
-                        self.assertLess(time.monotonic() - start, 90)
-                    calls.assert_called_once()
-                    invocation = calls.call_args
-                    self.assertEqual(invocation.args[0][:4],
-                                     [sys.executable, "-m", "privacyspell", action])
-                    self.assertFalse(invocation.kwargs.get("shell"))
-                    print(f"GUI {action}: {time.monotonic() - start:.2f}s")
-                    return invocation
+    def request(self, path, data=None, headers=None):
+        connection = HTTPConnection(*self.server.server_address, timeout=90)
+        try:
+            if data is None:
+                connection.request("GET", path, headers=headers or {})
+            else:
+                defaults = {"Content-Type": "application/json", "Origin": self.server.origin,
+                            "X-PrivacySpell-Session": self.server.token}
+                connection.request("POST", path, json.dumps(data), {**defaults, **(headers or {})})
+            response = connection.getresponse()
+            return response.status, dict(response.getheaders()), response.read()
+        finally:
+            connection.close()
 
-            app.example()
-            self.assertEqual(run("scan").kwargs["input"], EXAMPLE.encode())
-            self.assertEqual(len(app.hits.get_children()), 5)
-            app.mode.set("redact")
-            app.change_mode()
-            app.map_path.set(mapping)
-            run("redact")
-            self.assertTrue(Path(mapping).is_file())
-            self.assertIn(mapping, app.status.get())
-            self.assertIn("_PERSON_", app.result)
-            masked = app.result
-            app.transfer.invoke()
-            self.assertEqual(app.mode.get(), "restore")
-            self.assertEqual(app.map_path.get(), mapping)
-            app.output.set(str(saved))
-            self.assertEqual(run("restore").kwargs["input"], masked.encode())
-            self.assertEqual(app.result, EXAMPLE)
-            self.assertEqual(saved.read_bytes(), EXAMPLE.encode())
-            self.assertEqual(app.preview.get("1.0", "end-1c"), EXAMPLE)
-            run("restore")  # Existing destination must fail without stale output.
-            self.assertIn("exists", app.status.get())
-            self.assertIsNone(app.result)
-            self.assertEqual(app.preview.get("1.0", "end-1c"), "")
-            self.assertTrue(app.copy.instate(["disabled"]))
-            app.mode.set("scan")
-            app.change_mode()
-            with patch("privacyspell.gui.filedialog.askopenfilename", return_value=str(saved)):
-                app.open_file()
-            self.assertIn(str(saved), run("scan").args[0])
-            self.assertEqual(len(app.hits.get_children()), 5)
+    def api(self, action, data, expected=200):
+        code, headers, body = self.request(f"/api/{action}", data)
+        self.assertEqual(code, expected, body)
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        return json.loads(body)
 
-            rules = directory / "rules.json"
-            rules.write_text(json.dumps({"categories": ["person", "email"]}))
-            app.set_input("May signs as May. Reply to may@example.net.")
-            app.rules.set(str(rules))
-            self.assertFalse(app.person_audit.get())
-            self.assertNotIn("--person-audit", run("scan").args[0])
-            self.assertIn("Person audit off", app.effective.get())
-            self.assertIn("Disabled detection categories", app.effective.get())
-            app.audit.invoke()
-            self.assertEqual(app.effective.get(), "")
-            self.assertIn("--person-audit", run("scan").args[0])
-            self.assertIn("Person audit on", app.effective.get())
-            baseline = list(app.hits.get_children())
-            menu = app.category_menu
-            for index in range(2, menu.index("end") + 1):
-                if menu.entrycget(index, "label") != "email":
-                    menu.invoke(index)
-            call = run("scan")
-            self.assertEqual(call.args[0][-2:], ["--category", "email"])
-            self.assertIn("requires the person category", app.status.get())
-            self.assertEqual(app.effective.get(), "")
-            app.audit.invoke()
-            run("scan")
-            self.assertEqual(len(app.hits.get_children()), 1)
-            self.assertIn("email · Person audit off", app.effective.get())
-            menu.invoke(0)
-            app.audit.invoke()
-            run("scan")
-            self.assertEqual(len(app.hits.get_children()), len(baseline))
-            self.assertIn("person, email · Person audit on", app.effective.get())
+    def test_exact_match_round_trip_and_private_save(self):
+        # An unmarked substring must not be replaced. The emoji and CRLF
+        # ensure the saved table uses offsets into the original Python text.
+        text = "\ufeff😀 key ZX9\r\nand ZX9x"
+        rules = json.dumps({"patterns": [{"category": "ID", "regex": "(?<=key )ZX9"}],
+                            "categories": ["email"]})
+        with patch("privacyspell.detection._detect", return_value=[]) as detect:
+            result = self.api("detect", {"text": text, "rules": rules, "person_audit": False})
+            self.assertEqual(result["categories"], ["email"])
+            self.assertIn("Disabled detection categories", result["warning"])
+            self.assertEqual([(row["text"], row["start"], row["end"]) for row in result["matches"]],
+                             [("ZX9", 7, 10)])
+            redacted = self.api("redact", {"text": text, "matches": result["matches"]})
+            token, = redacted["mapping"]["entries"]
+            self.assertEqual(redacted["text"], f"\ufeff😀 key {token}\r\nand ZX9x")
+            self.assertEqual(self.api("restore", redacted)["text"], text)
+            edited = dict(redacted, text=f"Changed {token}!")
+            self.assertEqual(self.api("restore", edited)["text"], "Changed ZX9!")
+            detect.assert_called_once_with(text)
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "private.json"
+            payload = {"path": str(path), "mapping": redacted["mapping"]}
+            self.assertFalse(path.exists())
+            self.assertTrue(self.api("save-map", payload)["saved"])
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            self.assertEqual(restore(redacted["text"], map_path=path), text)
+            before = path.read_bytes()
+            self.assertIn("exists", self.api("save-map", payload, expected=409)["error"])
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_empty_matches_and_invalid_handoffs(self):
+        no_hits = self.api("redact", {"text": "unchanged", "matches": []})
+        self.assertEqual(no_hits["mapping"]["entries"], {})
+        self.assertEqual(self.api("restore", no_hits)["text"], "unchanged")
+        match = {"start": 0, "end": 1, "text": "a", "category": "person"}
+        for records in ([match, match], [dict(match, text="b")], [dict(match, end=2)], None):
+            self.assertIn("error", self.api("redact", {"text": "a", "matches": records}, expected=400))
+        unknown = "[[0123456789abcdef0123456789abcdef_PERSON_1]]"
+        failure = self.api("restore", dict(no_hits, text=unknown), expected=400)
+        self.assertIn("Unknown placeholder", failure["error"])
+        self.assertIn("requires the person category", self.api("detect", {
+            "text": "a", "categories": ["email"], "person_audit": True}, expected=400)["error"])
+
+    def test_assets_and_local_session_checks(self):
+        for asset, content_type in (("/", "text/html"), ("/app.css", "text/css"), ("/app.js", "text/javascript")):
+            code, headers, body = self.request(asset)
+            self.assertEqual(code, 200)
+            self.assertIn(content_type, headers["Content-Type"])
+            self.assertEqual(headers["Cache-Control"], "no-store")
+            self.assertIn("connect-src 'self'", headers["Content-Security-Policy"])
+            self.assertNotIn(self.server.token.encode(), body)
+        for headers in ({"Origin": "http://other.invalid"}, {"Host": "other.invalid"},
+                        {"X-PrivacySpell-Session": ""}):
+            code, _, _ = self.request("/api/config", {}, headers)
+            self.assertEqual(code, 403)
+        self.assertEqual(self.api("config", {})["example"], gui.EXAMPLE)
+
+
+class Launch(unittest.TestCase):
+    def test_interrupt_while_opening(self):
+        with (patch.object(gui.webbrowser, "open", side_effect=KeyboardInterrupt),
+              patch.object(gui._LocalServer, "serve_forever") as serve, redirect_stdout(StringIO())):
+            gui.main()
+        serve.assert_not_called()
+
+    def test_opens_default_browser_and_prints_fallback(self):
+        with (patch.object(gui.webbrowser, "open", return_value=False) as browser,
+              patch.object(gui._LocalServer, "serve_forever", side_effect=KeyboardInterrupt) as serve,
+              redirect_stdout(StringIO()) as stdout, redirect_stderr(StringIO()) as stderr):
+            gui.main()
+        browser.assert_called_once()
+        serve.assert_called_once()
+        url, = browser.call_args.args
+        self.assertRegex(url, r"^http://127\.0\.0\.1:\d+/#[-\w]+$")
+        self.assertIn(url, stdout.getvalue())
+        self.assertIn("did not open automatically", stderr.getvalue())

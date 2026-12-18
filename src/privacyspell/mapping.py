@@ -4,7 +4,7 @@ import json
 import secrets
 import warnings
 
-from .detection import TOKEN, _scan, _settings
+from .detection import CATEGORY, TOKEN, _scan, _settings
 from .storage import publish, read_json
 
 
@@ -17,7 +17,27 @@ def redact(text, *, map_path, rules=None, categories=None, person_audit=False):
 
 
 def _redact(text, map_path, settings):
-    hits = _scan(text, settings)
+    masked, mapping = _redact_matches(text, _scan(text, settings))
+    publish(map_path, json.dumps(mapping, ensure_ascii=False).encode())
+    return masked
+
+
+def _redact_matches(text, hits):
+    """Return redacted text and its map from already resolved scan records."""
+    text.encode("utf-8")
+    if not isinstance(hits, list):
+        raise ValueError("Expected a match table.")
+    last_end = 0
+    for hit in hits:
+        if not isinstance(hit, dict):
+            raise ValueError("Invalid match record.")
+        start, end, value, category = (hit.get(key) for key in ("start", "end", "text", "category"))
+        if (type(start) is not int or type(end) is not int
+                or not last_end <= start < end <= len(text) or text[start:end] != value
+                or not isinstance(category, str) or not CATEGORY.fullmatch(category.replace(" ", "_"))):
+            raise ValueError("Match table does not fit the original text.")
+        last_end = end
+
     session = secrets.token_hex(16)
     while session in text:
         session = secrets.token_hex(16)
@@ -39,20 +59,18 @@ def _redact(text, map_path, settings):
     parts.append(text[:cursor])
     masked = "".join(reversed(parts))
     mapping = dict(version=1, session=session, entries={k: v for v, k in tokens.items()})
-    publish(map_path, json.dumps(mapping, ensure_ascii=False).encode())
-    return masked
+    return masked, mapping
 
 
-def _entries(path):
-    data = read_json(path)
-    if set(data) != {"version", "session", "entries"}:
+def _entries(data):
+    if not isinstance(data, dict) or set(data) != {"version", "session", "entries"}:
         raise ValueError
     session, entries = data["session"], data["entries"]
     if type(data["version"]) is not int or data["version"] != 1:
         raise ValueError
     if not isinstance(session, str) or len(session) != 32 or any(ch not in "0123456789abcdef" for ch in session):
         raise ValueError
-    if not isinstance(entries, dict) or len(set(entries.values())) != len(entries):
+    if not isinstance(entries, dict):
         raise ValueError
     for token, value in entries.items():
         match = TOKEN.fullmatch(token)
@@ -60,6 +78,8 @@ def _entries(path):
                 or match[3].startswith("0") or not isinstance(value, str)
                 or not value.encode("utf-8") or session in value):
             raise ValueError
+    if len(set(entries.values())) != len(entries):
+        raise ValueError
     return entries
 
 
@@ -67,8 +87,18 @@ def restore(text, *, map_path):
     """Expand known complete tokens in a single pass, preserving other edits."""
     text.encode("utf-8")
     try:
-        entries = _entries(map_path)
+        data = read_json(map_path)
     except Exception:
+        raise ValueError("Cannot read a valid privacySpell map.") from None
+    return _restore_mapping(text, data)
+
+
+def _restore_mapping(text, data):
+    """Restore with the same checks as the file-backed operation."""
+    text.encode("utf-8")
+    try:
+        entries = _entries(data)
+    except (TypeError, ValueError):
         raise ValueError("Cannot read a valid privacySpell map.") from None
     if any(match[0] not in entries for match in TOKEN.finditer(text)):
         raise ValueError("Unknown placeholder. Check the selected map and text.")

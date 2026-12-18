@@ -17,4 +17,4 @@ privacyspell = "privacyspell.__main__:main"
 privacyspell-gui = "privacyspell.gui:main"
 
 [tool.setuptools.package-data]
-privacyspell = ["NOTICE.txt"]
+privacyspell = ["NOTICE.txt", "browser/*.html", "browser/*.css", "browser/*.js"]

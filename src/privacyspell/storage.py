@@ -13,8 +13,12 @@ def _unique(pairs):
     return result
 
 
+def parse_json(text):
+    return json.loads(text, object_pairs_hook=_unique)
+
+
 def read_json(path):
-    return json.loads(Path(path).read_bytes().decode("utf-8"), object_pairs_hook=_unique)
+    return parse_json(Path(path).read_bytes().decode("utf-8"))
 
 
 def _check_directory(parent):

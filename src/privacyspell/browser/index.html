@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>privacySpell</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>privacySpell</h1>
+    <p>Detect personal information, replace it with reversible placeholders, and restore it locally.</p>
+    <strong>Review before sharing. Detection can miss sensitive text.</strong>
+  </header>
+  <nav role="tablist" aria-label="Redaction workflow">
+    <button id="tab-detect" role="tab" aria-selected="true" aria-controls="detect">1. Detect</button>
+    <button id="tab-redact" role="tab" aria-selected="false" aria-controls="redact" tabindex="-1">2. Redact</button>
+    <button id="tab-restore" role="tab" aria-selected="false" aria-controls="restore" tabindex="-1">3. Restore</button>
+  </nav>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="detect" role="tabpanel" aria-labelledby="tab-detect">
+    <fieldset id="detect-controls" aria-label="Detection controls">
+      <div class="columns">
+        <div>
+          <label class="heading" for="original">Original text</label>
+          <div class="actions">
+            <button id="example">Load example</button>
+            <label>Open UTF-8 text <input id="source-file" type="file" accept=".txt,text/plain"></label>
+            <button id="clear">Clear</button>
+          </div>
+          <textarea id="original" spellcheck="false" autocomplete="off" placeholder="Paste your text here"></textarea>
+          <p id="source-name" class="meta"></p>
+        </div>
+        <div>
+          <h2>Detected matches</h2>
+          <p id="settings" class="meta"></p>
+          <div id="detect-matches"></div>
+        </div>
+      </div>
+      <details>
+        <summary>Detection settings</summary>
+        <div class="options">
+          <label>Trusted JSON rules <input id="rules" type="file" accept=".json,application/json"></label>
+          <button id="clear-rules">Clear rules</button>
+          <label><input id="audit" type="checkbox"> Person audit</label>
+          <label><input id="override" type="checkbox"> Override categories from rules or defaults</label>
+          <div id="categories" hidden></div>
+        </div>
+      </details>
+      <div class="actions">
+        <button class="primary" id="run-detect">Detect</button>
+        <button id="next-redact" disabled>Continue to Redact →</button>
+      </div>
+    </fieldset>
+  </section>
+  <section id="redact" role="tabpanel" aria-labelledby="tab-redact" hidden>
+    <fieldset id="redact-controls" aria-label="Redaction controls">
+      <p id="redact-hint"></p>
+      <div class="columns">
+        <div>
+          <label class="heading" for="redact-original">Original text from Detect</label>
+          <textarea id="redact-original" readonly spellcheck="false"></textarea>
+        </div>
+        <div>
+          <h2>Matches from Detect</h2>
+          <div id="redact-matches"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="run-redact" disabled>Redact</button>
+        <button id="next-restore" disabled>Continue to Restore →</button>
+      </div>
+      <div id="redacted-result" hidden>
+        <label class="heading" for="redacted">Redacted text</label>
+        <textarea id="redacted" readonly spellcheck="false"></textarea>
+        <button id="copy-redacted">Copy redacted text</button>
+        <p class="meta">The private map is passed to Restore. Save it there if you need to keep it.</p>
+      </div>
+    </fieldset>
+  </section>
+  <section id="restore" role="tabpanel" aria-labelledby="tab-restore" hidden>
+    <fieldset id="restore-controls" aria-label="Restoration controls">
+      <p id="restore-hint"></p>
+      <div class="columns">
+        <div>
+          <label class="heading" for="restore-input">Redacted text</label>
+          <textarea id="restore-input" spellcheck="false" autocomplete="off" disabled></textarea>
+        </div>
+        <div>
+          <label class="heading" for="restored">Restored text</label>
+          <textarea id="restored" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="run-restore" disabled>Restore</button>
+        <button id="copy-restored" disabled>Copy restored text</button>
+      </div>
+      <div id="private-map" hidden>
+        <details>
+          <summary>Private restoration map</summary>
+          <p>Keep this map private. Anyone with it can recover the original values.</p>
+          <div id="map-entries"></div>
+        </details>
+        <details>
+          <summary>Matches from Detect</summary>
+          <div id="restore-matches"></div>
+        </details>
+        <div class="actions save">
+          <label for="map-path">New private map path</label>
+          <input id="map-path" type="text" placeholder="~/private-map.json" autocomplete="off" spellcheck="false">
+          <button id="save-map" disabled>Save private map</button>
+        </div>
+        <p id="map-note" class="meta"></p>
+      </div>
+    </fieldset>
+  </section>
+</main>
+</body>
+</html>
