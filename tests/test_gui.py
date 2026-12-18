@@ -57,6 +57,7 @@ class Browser(unittest.TestCase):
                              [("ZX9", 7, 10)])
             redacted = self.api("redact", {"text": text, "matches": result["matches"]})
             token, = redacted["mapping"]["entries"]
+            self.assertRegex(token, r"^\[\[[A-Z]{6}_ID_1\]\]$")
             self.assertEqual(redacted["text"], f"\ufeff😀 key {token}\r\nand ZX9x")
             self.assertEqual(self.api("restore", redacted)["text"], text)
             edited = dict(redacted, text=f"Changed {token}!")

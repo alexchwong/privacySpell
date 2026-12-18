@@ -9,7 +9,8 @@ from .recognizers import EXTENSION, additional_matches, normalize_separators
 from .storage import parse_json, read_json
 
 # The full reserved token shape is protected even inside a wider match.
-TOKEN = re.compile(r"\[\[([0-9a-fA-F]{32})_([a-zA-Z][a-zA-Z0-9_]*)_([0-9]+)\]\]")
+SHORT_SESSION = r"[A-Z]{6}"
+TOKEN = re.compile(rf"\[\[({SHORT_SESSION}|[0-9a-fA-F]{{32}})_([a-zA-Z][a-zA-Z0-9_]*)_([0-9]+)\]\]")
 CATEGORY = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 BUILTINS = {
     "email": re.compile(r"(?<![\w.+%'-])[\w.+%'-]+@[\w.-]+\.[a-zA-Z]{2,}\b"),

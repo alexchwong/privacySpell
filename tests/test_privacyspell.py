@@ -151,6 +151,23 @@ class Publication(Files):
 
 
 class Reversibility(Files):
+    def test_short_session_avoids_existing_placeholder(self):
+        existing = "[[ABCDEF_PERSON_1]]"
+        text = f"{existing} and one@example.org"
+        with (patch.object(inference, "detect", return_value=[]),
+              patch("privacyspell.mapping.secrets.choice", side_effect="ABCDEFKMQRWX")):
+            masked = redact(text, map_path=self.map)
+        self.assertEqual(masked, "[[KMQRWX_PLACEHOLDER_1]] and [[KMQRWX_EMAIL_1]]")
+        self.assertEqual(json.loads(self.map.read_bytes())["session"], "KMQRWX")
+        self.assertEqual(restore(masked, map_path=self.map), text)
+        with self.assertRaisesRegex(ValueError, "Unknown placeholder"):
+            restore(existing, map_path=self.map)
+
+    def test_restore_legacy_session(self):
+        self.map.write_text(json.dumps({"version": 1, "session": "0123456789abcdef" * 2,
+                                        "entries": {OLD: "Jane Smith"}}))
+        self.assertEqual(restore(f"Hello {OLD}!", map_path=self.map), "Hello Jane Smith!")
+
     def test_unicode(self):
         masked = redact(SAMPLE, map_path=self.map, rules=self.rules)
         self.assertEqual(restore(masked, map_path=self.map), SAMPLE)
@@ -184,12 +201,13 @@ class Reversibility(Files):
 
     def test_edits_and_bad_maps(self):
         original = "one@example.org and two@example.org"
-        masked = redact(original, map_path=self.map)
+        with patch("privacyspell.mapping.secrets.choice", side_effect="ABCDEFUVWXYZ"):
+            masked = redact(original, map_path=self.map)
+            other = self.root / "other"
+            redact(original, map_path=other)
         token = TOKEN.search(masked)[0]
         self.assertEqual(restore(f"Changed {token} {token}", map_path=self.map),
                          "Changed one@example.org one@example.org")
-        other = self.root / "other"
-        redact(original, map_path=other)
         with self.assertRaises(ValueError):
             restore(masked, map_path=other)
         unknown = token[:-3] + "997]]"
@@ -197,6 +215,7 @@ class Reversibility(Files):
         data = json.loads(self.map.read_bytes())
         for bad in ("{", '{"version":1,' + json.dumps(data)[1:],
                     json.dumps(dict(data, version=2)), json.dumps(dict(data, version=True)),
+                    json.dumps(dict(data, session="abcdef", entries={})),
                     json.dumps(dict(data, entries={OLD: "bad"})),
                     json.dumps(dict(data, entries={token: ""}))):
             self.map.write_text(bad)

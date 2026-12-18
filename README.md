@@ -88,7 +88,7 @@ Each field is optional. Custom pattern categories start with an ASCII letter and
 
 ### Recovery
 
-Each redaction gets a new session. Identical matched text reuses a token within that run. Restore works without model assets. It rejects unknown complete tokens and identifiable map mismatches. Edits around valid tokens survive. Deleted, corrupted or swapped tokens may be impossible to detect or recover. A map is plaintext and must remain trustworthy.
+Each redaction gets a random six-letter session ID, as in `[[KMQRWX_PERSON_1]]`. Identical matched text reuses a token within that run. Restore works without model assets and still accepts older maps with 32-character session IDs. Keep each redacted file paired with its map: Restore rejects unknown complete tokens, but two sessions with the same ID and matching placeholders can make a wrong map look valid. Edits around valid tokens survive. Deleted, corrupted or swapped tokens may be impossible to detect or recover. A map is plaintext and must remain trustworthy.
 
 If writing fails, keep the source and any complete map. An interrupted process may leave a private temporary file. Retry with fresh paths. Delete unwanted maps explicitly only when recovery is no longer needed. Keep a compatible restore installation with retained maps.
 

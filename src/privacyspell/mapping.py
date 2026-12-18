@@ -1,11 +1,15 @@
 """One private mapping per invocation. Restoration is model-independent."""
 from collections import Counter
 import json
+import re
 import secrets
+from string import ascii_uppercase
 import warnings
 
-from .detection import CATEGORY, TOKEN, _scan, _settings
+from .detection import CATEGORY, SHORT_SESSION, TOKEN, _scan, _settings
 from .storage import publish, read_json
+
+SESSION = re.compile(rf"{SHORT_SESSION}|[0-9a-f]{{32}}")
 
 
 def redact(text, *, map_path, rules=None, categories=None, person_audit=False):
@@ -38,9 +42,10 @@ def _redact_matches(text, hits):
             raise ValueError("Match table does not fit the original text.")
         last_end = end
 
-    session = secrets.token_hex(16)
-    while session in text:
-        session = secrets.token_hex(16)
+    while True:
+        session = "".join(secrets.choice(ascii_uppercase) for _ in range(6))
+        if session not in text:
+            break
     counters = Counter()
     tokens = {}
     for hit in hits:
@@ -68,7 +73,7 @@ def _entries(data):
     session, entries = data["session"], data["entries"]
     if type(data["version"]) is not int or data["version"] != 1:
         raise ValueError
-    if not isinstance(session, str) or len(session) != 32 or any(ch not in "0123456789abcdef" for ch in session):
+    if not isinstance(session, str) or not SESSION.fullmatch(session):
         raise ValueError
     if not isinstance(entries, dict):
         raise ValueError
