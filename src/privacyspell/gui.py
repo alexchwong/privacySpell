@@ -8,6 +8,8 @@ import tkinter as tk
 from tkinter import filedialog, font, ttk
 from tkinter.scrolledtext import ScrolledText
 
+from .detection import BUILTIN_CATEGORIES
+
 EXAMPLE = ("😀 Jane Smith works at Acme Research in Sydney. She lives at 12 King Street. "
            "Her date of birth is 3 February 1980.")
 
@@ -15,13 +17,22 @@ EXAMPLE = ("😀 Jane Smith works at Acme Research in Sydney. She lives at 12 Ki
 def _invoke(args, data, output):
     process = subprocess.run([sys.executable, "-m", "privacyspell", *args],
                              input=data, capture_output=True)
+    lines = process.stderr.decode(errors="replace").splitlines()
     if process.returncode:
-        for line in process.stderr.decode(errors="replace").splitlines():
+        for line in lines:
             if line.startswith("privacyspell: "):
-                return None, line.removeprefix("privacyspell: ")
-        return None, "Command failed. Check the installation and selected files."
+                return None, line.removeprefix("privacyspell: "), ""
+        return None, "Command failed. Check the installation and selected files.", ""
+    details = []
+    for line in lines:
+        if line.startswith("privacyspell settings: "):
+            settings = json.loads(line.removeprefix("privacyspell settings: "))
+            audit = "on" if settings["person_audit"] else "off"
+            details.append(", ".join(settings["categories"]) + f" · Person audit {audit}")
+        elif line.startswith("privacyspell warning: "):
+            details.append(line.removeprefix("privacyspell warning: "))
     raw = Path(output).read_bytes() if output else process.stdout
-    return raw.decode("utf-8"), ""
+    return raw.decode("utf-8"), "", "\n".join(details)
 
 
 class Demo:
@@ -37,6 +48,10 @@ class Demo:
         self.map_path = tk.StringVar()
         self.output = tk.StringVar()
         self.status = tk.StringVar()
+        self.effective = tk.StringVar()
+        self.person_audit = tk.BooleanVar(value=False)
+        self.category_choices = {name: tk.BooleanVar(value=True) for name in BUILTIN_CATEGORIES}
+        self.override_categories = False
         self.file = None
         self.result = None
         self.controls = []
@@ -122,8 +137,20 @@ class Demo:
         self.run.configure(style="Primary.TButton", width=14)
         self.run.pack(side="left")
         self.transfer = ttk.Button(actions, text="Use as Restore input", command=self.use_result)
+        self.audit = ttk.Checkbutton(actions, text="Person audit", variable=self.person_audit)
+        self.person_audit.trace_add("write", self._invalidate)
+        self.controls.append(self.audit)
+        self.categories = ttk.Menubutton(actions, text="Categories (rules/defaults)")
+        self.category_menu = tk.Menu(self.categories, tearoff=False)
+        self.categories.configure(menu=self.category_menu)
+        self.category_menu.add_command(label="Use rules/defaults", command=self.reset_categories)
+        self.category_menu.add_separator()
+        for name, variable in self.category_choices.items():
+            self.category_menu.add_checkbutton(label=name, variable=variable, command=self.choose_categories)
+        self.controls.append(self.categories)
         ttk.Label(actions, text="Local CPU  |  Review before sharing").pack(side="right")
         ttk.Label(main, textvariable=self.status, wraplength=725).grid(row=4, column=0, sticky="w", pady=4)
+        ttk.Label(main, textvariable=self.effective, wraplength=725).grid(row=5, column=0, sticky="w")
         self.change_mode()
 
     def _shutdown(self, event):
@@ -137,6 +164,7 @@ class Demo:
 
     def _invalidate(self, *_):
         self.result = None
+        self.effective.set("")
         self.copy.state(["disabled"])
         self.transfer.state(["disabled"])
         self.hits.delete(*self.hits.get_children())
@@ -150,6 +178,18 @@ class Demo:
             self.input.edit_modified(False)
             self._invalidate()
 
+    def choose_categories(self):
+        self.override_categories = True
+        self.categories.configure(text="Categories (override)")
+        self._invalidate()
+
+    def reset_categories(self):
+        self.override_categories = False
+        for variable in self.category_choices.values():
+            variable.set(True)
+        self.categories.configure(text="Categories (rules/defaults)")
+        self._invalidate()
+
     def change_mode(self):
         action = self.mode.get()
         self.map_path.set("")
@@ -159,6 +199,12 @@ class Demo:
                 widget.grid() if visible else widget.grid_remove()
         self.rows["Map"][0].configure(text="New map" if action == "redact" else "Existing map")
         self.rows["Rules"][0].configure(text="Rules (optional)")
+        if action == "restore":
+            self.audit.pack_forget()
+            self.categories.pack_forget()
+        else:
+            self.audit.pack(side="left", padx=12)
+            self.categories.pack(side="left")
         if action == "redact":
             self.transfer.pack(side="left", padx=12)
         else:
@@ -207,6 +253,8 @@ class Demo:
         self.mode.set("scan")
         self.change_mode()
         self.rules.set("")
+        self.person_audit.set(False)
+        self.reset_categories()
         self.set_input(EXAMPLE)
 
     def copy_result(self):
@@ -238,8 +286,17 @@ class Demo:
                 self.status.set("Select a private map path first.")
                 return
             args.extend(["--map", self.map_path.get()])
-        if action != "restore" and self.rules.get():
-            args.extend(["--rules", self.rules.get()])
+        if action != "restore":
+            args.append("--show-settings")
+            if self.rules.get():
+                args.extend(["--rules", self.rules.get()])
+            if self.person_audit.get():
+                args.append("--person-audit")
+            if self.override_categories:
+                names = [name for name, enabled in self.category_choices.items() if enabled.get()]
+                # An empty override must reach CLI validation, or it would use the rules file.
+                for name in names or [""]:
+                    args.extend(["--category", name])
         if self.output.get():
             args.extend(["--out", self.output.get()])
         data = b"" if self.file else self.input.get("1.0", "end-1c").encode("utf-8")
@@ -254,7 +311,7 @@ class Demo:
             return
         self._busy(False)
         try:
-            text, error = future.result()
+            text, error, effective = future.result()
             if error:
                 self.status.set(error)
                 return
@@ -274,6 +331,7 @@ class Demo:
                     message = "Private map saved at " + self.map_path.get()
                     self.transfer.state(["!disabled"])
             self.result = text
+            self.effective.set(effective)
             self.copy.state(["!disabled"])
             self.status.set(message + ("  Result saved." if self.output.get() else ""))
         except (OSError, ValueError, tk.TclError):

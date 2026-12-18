@@ -1,4 +1,5 @@
 """Exercise the real desktop and installed subprocesses on a graphical host."""
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -71,3 +72,34 @@ class Desktop(unittest.TestCase):
                 app.open_file()
             self.assertIn(str(saved), run("scan").args[0])
             self.assertEqual(len(app.hits.get_children()), 5)
+
+            rules = directory / "rules.json"
+            rules.write_text(json.dumps({"categories": ["person", "email"]}))
+            app.set_input("May signs as May. Reply to may@example.net.")
+            app.rules.set(str(rules))
+            self.assertFalse(app.person_audit.get())
+            self.assertNotIn("--person-audit", run("scan").args[0])
+            self.assertIn("Person audit off", app.effective.get())
+            self.assertIn("Disabled detection categories", app.effective.get())
+            app.audit.invoke()
+            self.assertEqual(app.effective.get(), "")
+            self.assertIn("--person-audit", run("scan").args[0])
+            self.assertIn("Person audit on", app.effective.get())
+            baseline = list(app.hits.get_children())
+            menu = app.category_menu
+            for index in range(2, menu.index("end") + 1):
+                if menu.entrycget(index, "label") != "email":
+                    menu.invoke(index)
+            call = run("scan")
+            self.assertEqual(call.args[0][-2:], ["--category", "email"])
+            self.assertIn("requires the person category", app.status.get())
+            self.assertEqual(app.effective.get(), "")
+            app.audit.invoke()
+            run("scan")
+            self.assertEqual(len(app.hits.get_children()), 1)
+            self.assertIn("email · Person audit off", app.effective.get())
+            menu.invoke(0)
+            app.audit.invoke()
+            run("scan")
+            self.assertEqual(len(app.hits.get_children()), len(baseline))
+            self.assertIn("person, email · Person audit on", app.effective.get())

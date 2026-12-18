@@ -1,8 +1,11 @@
 """Shared candidate collection and overlap resolution."""
+from dataclasses import dataclass
 from ipaddress import ip_address
+from itertools import chain
 import re
 import warnings
 
+from .recognizers import EXTENSION, additional_matches, normalize_separators
 from .storage import read_json
 
 # The full reserved token shape is protected even inside a wider match.
@@ -20,14 +23,42 @@ BUILTINS = {
 }
 
 
+BUILTIN_CATEGORIES = ("person", "organization", "location", "address", "date of birth",
+                      "email", "telephone", "ip", "payment_card")
+SEPARATOR_PATTERNS = [(name, BUILTINS[name]) for name in ("telephone", "payment_card")]
+
+
+@dataclass
+class _Settings:
+    include: set
+    exclude: set
+    patterns: list
+    categories: tuple
+    person_audit: bool
+
+    def narrowing_warning(self):
+        omitted = [name for name in BUILTIN_CATEGORIES if name not in self.categories]
+        if omitted:
+            return "Disabled detection categories: " + ", ".join(omitted) + ". Sensitive text may remain visible."
+        return ""
+
+
+def _categories(values):
+    if (not isinstance(values, list) or not values
+            or any(not isinstance(v, str) or v not in BUILTIN_CATEGORIES for v in values)
+            or len(set(values)) != len(values)):
+        raise ValueError("Expected a nonempty list of distinct built-in categories.")
+    return tuple(values)
+
+
 def _rules(path):
     config = {} if path is None else read_json(path)
-    if not isinstance(config, dict) or config.keys() - {"patterns", "include", "exclude"}:
+    if not isinstance(config, dict) or config.keys() - {"patterns", "include", "exclude", "categories"}:
         raise ValueError("Invalid rules")
     for key, values in config.items():
         if not isinstance(values, list):
             raise ValueError("Expected a list")
-        if key != "patterns":
+        if key in {"include", "exclude"}:
             for value in values:
                 if not isinstance(value, str) or not value.encode("utf-8"):
                     raise ValueError("Expected nonempty literals")
@@ -37,7 +68,7 @@ def _rules(path):
         raise ValueError("Contradictory rules")
     patterns = []
     for item in config.get("patterns", []):
-        if set(item) != {"category", "regex"} or not CATEGORY.fullmatch(item["category"]):
+        if not isinstance(item, dict) or set(item) != {"category", "regex"} or not CATEGORY.fullmatch(item["category"]):
             raise ValueError("Invalid pattern")
         with warnings.catch_warnings():
             warnings.simplefilter("error")
@@ -45,7 +76,22 @@ def _rules(path):
         if pattern.search(""):
             raise ValueError("Empty match")
         patterns.append((item["category"], pattern))
-    return include, exclude, patterns
+    selected = _categories(config["categories"]) if "categories" in config else BUILTIN_CATEGORIES
+    return include, exclude, patterns, selected
+
+
+def _settings(rules, categories, person_audit):
+    try:
+        include, exclude, patterns, selected = _rules(rules)
+    except (OSError, TypeError, ValueError, re.error, Warning):
+        raise ValueError("Check the rules file, patterns, exclusions and categories.") from None
+    if categories is not None:
+        selected = _categories(categories)
+    if type(person_audit) is not bool:
+        raise ValueError("Person audit must be a boolean.")
+    if person_audit and "person" not in selected:
+        raise ValueError("Person audit requires the person category.")
+    return _Settings(include, exclude, patterns, selected, person_audit)
 
 
 def _matches(text, patterns, source):
@@ -96,20 +142,68 @@ def _record(text, start, end, winner):
                 score=score, source=source)
 
 
-def scan(text, *, rules=None):
-    """Return resolved matches in order, with half-open character offsets."""
-    text.encode("utf-8")
-    try:
-        include, exclude, patterns = _rules(rules)
-        found = list(_matches(text, patterns, "custom"))
-    except Exception:
-        raise ValueError("Check the rules file, patterns and exclusions.") from None
-    found.extend(_matches(text, BUILTINS.items(), "rule"))
+def _builtins(text):
+    normalized = normalize_separators(text)
+    for hit in chain(_matches(text, BUILTINS.items(), "rule"),
+                     _matches(normalized, SEPARATOR_PATTERNS, "rule"),
+                     additional_matches(text, normalized)):
+        yield hit
+        start, end, name, score, source = hit
+        if name == "telephone" and (extension := EXTENSION.match(normalized, end)):
+            yield (start, extension.end(), name, score, source)
+
+
+def _whole_word(text, value):
+    return re.finditer(r"(?<!\w)" + re.escape(value) + r"(?!\w)", text)
+
+
+def _detect(text, *, person_only=False):
     try:
         from .inference import detect
-        found.extend(detect(text))
+
+        results = detect(text, ("person",)) if person_only else detect(text)
+        hits = list(results)
     except Exception:
         raise RuntimeError("Scan failed. Check local model files and input length.") from None
+    if any(not 0 <= start < end <= len(text) for start, end, *_ in hits):
+        raise ValueError("Invalid detection offsets")
+    return hits
+
+
+def _person_audit(text, hits, exclude):
+    def add(start, end, score, source):
+        if text[start:end] in exclude or any(h["start"] < end and start < h["end"] for h in hits):
+            return False
+        hits.append(_record(text, start, end, (start, end, "person", score, source)))
+        return True
+
+    seeds = {}
+    for start, end, _, score, source in _detect(text, person_only=True):
+        if add(start, end, score, source):
+            value = text[start:end]
+            seeds[value] = max(seeds.get(value, (0, source)), (score, source))
+    for value in sorted(seeds, key=lambda value: (-len(value), value)):
+        for match in _whole_word(text, value):
+            add(*match.span(), *seeds[value])
+    hits.sort(key=lambda hit: hit["start"])
+
+
+def scan(text, *, rules=None, categories=None, person_audit=False):
+    """Return resolved matches with half-open offsets into the original text."""
+    settings = _settings(rules, categories, person_audit)
+    if warning := settings.narrowing_warning():
+        warnings.warn(warning, UserWarning, stacklevel=2)
+    return _scan(text, settings)
+
+
+def _scan(text, settings):
+    text.encode("utf-8")
+    try:
+        found = list(_matches(text, settings.patterns, "custom"))
+    except ValueError:
+        raise ValueError("Check the rules file, patterns and exclusions.") from None
+    found.extend(hit for hit in chain(_builtins(text), _detect(text))
+                 if hit[2] in settings.categories)
 
     candidates = set()
     repeated = {}
@@ -118,7 +212,7 @@ def scan(text, *, rules=None):
         if not 0 <= start < end <= len(text):
             raise ValueError("Invalid detection offsets")
         value = text[start:end]
-        if value in exclude:
+        if value in settings.exclude:
             continue
         candidates.add(item)
         if source in {"gliner", "custom"}:
@@ -126,13 +220,16 @@ def scan(text, *, rules=None):
             repeated[key] = max(repeated.get(key, 0), score)
 
     for (value, category, source), score in repeated.items():
-        for match in re.finditer(r"(?<!\w)" + re.escape(value) + r"(?!\w)", text):
+        for match in _whole_word(text, value):
             candidates.add((*match.span(), category, score, source))
-    for value in include:
+    for value in settings.include:
         start = text.find(value)
         while start >= 0:
             candidates.add((start, start + len(value), "literal", 1.0, "literal"))
             start = text.find(value, start + 1)
     for match in TOKEN.finditer(text):
         candidates.add((*match.span(), "placeholder", 1.0, "placeholder"))
-    return _resolve(text, candidates)
+    hits = _resolve(text, candidates)
+    if settings.person_audit:
+        _person_audit(text, hits, settings.exclude)
+    return hits

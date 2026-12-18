@@ -53,3 +53,19 @@ ee028763434d18611c1c36356ea1d050e90a9fa94ede57fac48b39f85f818ad1  tokenizer.json
 | Combined | PII-Shield | 82/93 | 82/112 | 85/112 | 3 | 24 |
 
 Two offline runs with IPv4 and IPv6 blocked produced identical prediction files. A separate check confirmed actual redactions matched the offsets on all 46 combined documents for both engines. privacySpell also restored all 46 originals exactly. In x2 privacySpell left Mia Park visible, which PII-Shield caught. In x8 privacySpell masked a birth date as a phone number. PII-Shield left Smith visible in o1 and missed only punctuation in the partial matches in x11 and x17. The 40 additional cases are hand-written English examples targeting the supported categories. They are neither random nor an independent production sample.
+
+## Compare the current detector on v1, v2 and v3
+
+Use the pinned CPU model and an installed package for each run. V3 reports the 45 main documents and nine misleading-context stress documents separately. The v2 standalone focused experiment under `v2/` documents the historical API and runs against its original baseline.
+
+From the repository root, run the frozen marking audits. Use a separate environment with the stock wheel installed for the first run and the candidate wheel for the second. Pass the tested commit or artifact identity as `--revision` and use fresh output paths.
+
+```sh
+python tests/benchmark/v2/audit.py
+python tests/benchmark/v3/audit.py
+python tests/benchmark/compare.py run --stock --revision STOCK_COMMIT report/stock.json
+python tests/benchmark/compare.py run --revision CANDIDATE_COMMIT report/candidate.json
+python tests/benchmark/compare.py score report/stock.json report/candidate.json
+```
+
+The run command verifies the frozen manifests and model hashes. It exports predictions, asset identities, installed versions and three warm timings per configuration. The score command uses standard-library Python and the frozen files. It checks the exact hits, full coverage, false positives and excess masking limits. It also checks sensitive characters per document for any coverage lost since stock. Include the script and frozen corpus files to score the synthetic results on another machine.

@@ -2,14 +2,22 @@
 from collections import Counter
 import json
 import secrets
+import warnings
 
-from .detection import scan, TOKEN
+from .detection import TOKEN, _scan, _settings
 from .storage import publish, read_json
 
 
-def redact(text, *, map_path, rules=None):
+def redact(text, *, map_path, rules=None, categories=None, person_audit=False):
     """Return masked text only after writing a new private map."""
-    hits = scan(text, rules=rules)
+    settings = _settings(rules, categories, person_audit)
+    if warning := settings.narrowing_warning():
+        warnings.warn(warning, UserWarning, stacklevel=2)
+    return _redact(text, map_path, settings)
+
+
+def _redact(text, map_path, settings):
+    hits = _scan(text, settings)
     session = secrets.token_hex(16)
     while session in text:
         session = secrets.token_hex(16)
